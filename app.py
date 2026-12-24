@@ -20,6 +20,8 @@ with st.form("loan_form"):
         experience = st.number_input("Experience (years)", min_value=0, max_value=50, value=5, step=1)
         job_yrs = st.number_input("Years in Current Job", min_value=0, max_value=50, value=3, step=1)
         house_yrs = st.number_input("Years in Current House", min_value=0, max_value=50, value=5, step=1)
+        city = st.text_input("CITY", value="Rewa")
+        state = st.text_input("STATE", value="Madhya_Pradesh")
     with col2:
         married = st.selectbox("Married / Single", ["Married", "Single"])
         house_own = st.selectbox("House Ownership", ["Owned", "Rented", "Norent"])
@@ -29,14 +31,16 @@ with st.form("loan_form"):
 
 if submitted:
     try:
-        job_stability = job_yrs / (experience + 1)
-        house_stability = min(house_yrs / age, 1.0)
+        job_tenure_share = job_yrs / (experience + 1)
+        income_per_exp_year = income / (experience + 1)
         input_data = pd.DataFrame([{
             'Income': income, 'Age': age, 'Experience': experience,
             'CURRENT_JOB_YRS': job_yrs, 'CURRENT_HOUSE_YRS': house_yrs,
-            'Job_Stability': job_stability, 'House_Stability': house_stability,
+            'job_tenure_share': job_tenure_share,
+            'income_per_exp_year': income_per_exp_year,
             'Married/Single': married, 'House_Ownership': house_own,
-            'Car_Ownership': car_own, 'Profession': profession
+            'Car_Ownership': car_own, 'Profession': profession,
+            'CITY': city, 'STATE': state
         }])
         proba = model.predict_proba(input_data)[0, 1]
         st.metric("Estimated Probability of Default", f"{proba:.1%}")
